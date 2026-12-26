@@ -3,6 +3,7 @@ import { Message } from 'primeng/api';
 import { Subject } from 'rxjs';
 
 import { spread } from '~/helpers';
+import { DisplayRate } from '~/models/enum/display-rate';
 import { ObjectiveType } from '~/models/enum/objective-type';
 import { ObjectiveUnit } from '~/models/enum/objective-unit';
 import { SimplexResultType } from '~/models/enum/simplex-result-type';
@@ -330,6 +331,7 @@ describe('ObjectivesComponent', () => {
 
   describe('convertItemsToMachines', () => {
     it('should convert the objective value', () => {
+      component.settingsSvc.apply({ displayRate: DisplayRate.PerMinute });
       spyOn(component, 'convertObjectiveValues').and.returnValue(true);
       spyOn(component.objectivesSvc, 'updateEntity');
       component.convertItemsToMachines(
@@ -356,6 +358,7 @@ describe('ObjectivesComponent', () => {
 
   describe('convertMachinesToItems', () => {
     it('should convert the objective value', () => {
+      component.settingsSvc.apply({ displayRate: DisplayRate.PerMinute });
       spyOn(component, 'convertObjectiveValues').and.returnValue(true);
       spyOn(component.objectivesSvc, 'updateEntity');
       component.convertMachinesToItems(
@@ -384,6 +387,7 @@ describe('ObjectivesComponent', () => {
 
   describe('convertItemsToItems', () => {
     it('should convert the objective value', () => {
+      component.settingsSvc.apply({ displayRate: DisplayRate.PerMinute });
       spyOn(component, 'convertObjectiveValues').and.returnValue(true);
       spyOn(component.objectivesSvc, 'updateEntity');
       component.convertItemsToItems(

@@ -449,7 +449,7 @@ describe('ObjectivesService', () => {
       TestBed.flushEffects();
       service.settingsSvc.apply({ displayRate: DisplayRate.PerHour });
       TestBed.flushEffects();
-      expect(service.adjustDisplayRate).toHaveBeenCalledWith(rational(60n));
+      expect(service.adjustDisplayRate).toHaveBeenCalledWith(rational(3600n));
     });
   });
 

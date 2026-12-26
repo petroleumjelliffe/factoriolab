@@ -112,7 +112,7 @@ export const initialSettingsState: SettingsState = {
   preset: Preset.Minimum,
   maximizeType: MaximizeType.Ratio,
   requireMachinesOutput: false,
-  displayRate: DisplayRate.PerMinute,
+  displayRate: DisplayRate.PerSecond,
   excludedItemIds: new Set(),
   checkedItemIds: new Set(),
   flowRate: rational(1200n),

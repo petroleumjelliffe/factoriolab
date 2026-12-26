@@ -111,7 +111,7 @@ describe('SettingsService', () => {
   describe('displayRateInfo', () => {
     it('should return the display rate info', () => {
       expect(service.displayRateInfo()).toEqual(
-        displayRateInfo[DisplayRate.PerMinute],
+        displayRateInfo[DisplayRate.PerSecond],
       );
     });
   });
@@ -564,8 +564,8 @@ describe('SettingsService', () => {
   describe('beltSpeedTxt', () => {
     it('should map belt speeds to appropriate rounded values for tooltips', () => {
       spyOn(service, 'beltSpeed').and.returnValue({
-        a: rational(1n, 60n),
-        b: rational(1n, 180n),
+        a: rational.one,
+        b: rational(1n, 3n),
       });
       const result = service.beltSpeedTxt();
       expect(result['a']).toEqual('1');
