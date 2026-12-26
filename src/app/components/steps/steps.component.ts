@@ -36,7 +36,7 @@ import { coalesce, updateSetIds } from '~/helpers';
 import { ItemId } from '~/models/enum/item-id';
 import { ObjectiveUnit } from '~/models/enum/objective-unit';
 import { stepDetailIcon, StepDetailTab } from '~/models/enum/step-detail-tab';
-import { rational } from '~/models/rational';
+import { Rational, rational } from '~/models/rational';
 import { BeaconSettings } from '~/models/settings/beacon-settings';
 import { ItemSettings } from '~/models/settings/item-settings';
 import { ModuleSettings } from '~/models/settings/module-settings';
@@ -162,6 +162,37 @@ export class StepsComponent implements OnInit, AfterViewInit {
     const selectedId = this.selectedId();
     return steps.filter((s) => s.id === selectedId);
   });
+  /** Per step: machines rounded up, and the item rate they could add */
+  wholeSteps = computed(() => {
+    const result: Entities<{ machines: Rational; spare?: Rational }> = {};
+    if (!this.preferences().wholeMachines) return result;
+
+    const rateFactor = this.dispRateInfo().value;
+    for (const step of this.steps()) {
+      if (!step.machines?.nonzero()) continue;
+      // Pumpjacks are shown as a yield percentage, not a machine count
+      if (step.recipeSettings?.machineId === ItemId.Pumpjack) continue;
+
+      const machines = step.machines.ceil();
+      const out = step.itemId ? step.recipe?.out[step.itemId] : undefined;
+      let spare: Rational | undefined;
+      if (step.recipe && out && !machines.eq(step.machines)) {
+        spare = machines
+          .sub(step.machines)
+          .mul(out)
+          .div(step.recipe.time)
+          .mul(rateFactor);
+      }
+
+      result[step.id] = { machines, spare };
+    }
+
+    return result;
+  });
+  /** Outputs with nowhere to go, which will back up and stall production */
+  cloggingSteps = computed(() =>
+    this.steps().filter((s) => s.itemId && s.surplus?.nonzero()),
+  );
   activeItemsEffect = effect(() => {
     const steps = this.steps();
     const stepDetails = this.stepDetails();

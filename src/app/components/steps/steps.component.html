@@ -1,3 +1,23 @@
+@if (preferences().wholeMachines && cloggingSteps().length) {
+  <div class="d-flex flex-wrap align-items-center gap-3 pb-2" role="alert">
+    <span class="error-text">
+      <i class="fa-solid fa-triangle-exclamation me-1"></i>
+      {{ 'steps.clogWarning' | translate }}
+    </span>
+    @for (step of cloggingSteps(); track step.id) {
+      @if (step.itemId && step.surplus) {
+        <span class="d-flex align-items-center gap-1">
+          <i [class]="step.itemId | iconSmClass"></i>
+          {{ data().itemEntities[step.itemId].name }}
+          <span class="monospace error-text"
+            >+{{ step.surplus | rate: columnsState().items.precision }}</span
+          >
+          {{ dispRateInfo().suffix | translate }}
+        </span>
+      }
+    }
+  </div>
+}
 <p-table
   #stepsTable
   dataKey="id"
@@ -37,6 +57,21 @@
               icon="fa-solid fa-file-arrow-down"
               [label]="'steps.downloadAsCsv' | translate"
               (click)="exportSvc.stepsToCsv(steps())"
+            ></button>
+            <button
+              pButton
+              pRipple
+              type="button"
+              [class.p-button-outlined]="!preferences().wholeMachines"
+              icon="fa-solid fa-equals"
+              [label]="'steps.wholeMachines' | translate"
+              [pTooltip]="'steps.wholeMachinesTooltip' | translate"
+              [attr.aria-pressed]="preferences().wholeMachines"
+              (click)="
+                preferencesSvc.apply({
+                  wholeMachines: !preferences().wholeMachines,
+                })
+              "
             ></button>
           }
         </div>
@@ -577,10 +612,28 @@
               step.machines.nonzero() &&
               !data().machineEntities[machineId].hideRate
             ) {
-              <span class="monospace">{{
-                step.machines
-                  | machineRate: columnsState().machines.precision : machineId
-              }}</span>
+              @if (wholeSteps()[step.id]; as whole) {
+                <span
+                  class="monospace"
+                  [pTooltip]="
+                    (step.machines | rate: columnsState().machines.precision) ??
+                    ''
+                  "
+                  >{{ whole.machines.toString() }}</span
+                >
+                @if (whole.spare) {
+                  <div class="text-nowrap small text-color-secondary">
+                    +{{ whole.spare | rate: columnsState().items.precision }}
+                    {{ dispRateInfo().suffix | translate }}
+                    {{ 'steps.spare' | translate }}
+                  </div>
+                }
+              } @else {
+                <span class="monospace">{{
+                  step.machines
+                    | machineRate: columnsState().machines.precision : machineId
+                }}</span>
+              }
             }
           </td>
           <td class="px-0 pe-sm-2">

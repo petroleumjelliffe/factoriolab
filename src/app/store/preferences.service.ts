@@ -30,6 +30,7 @@ export interface PreferencesState {
   rows: number;
   disablePaginator: boolean;
   paused: boolean;
+  wholeMachines: boolean;
   convertObjectiveValues: boolean;
   flowSettings: FlowSettings;
 }
@@ -45,6 +46,7 @@ export const initialPreferencesState: PreferencesState = {
   rows: 50,
   disablePaginator: false,
   paused: false,
+  wholeMachines: false,
   convertObjectiveValues: false,
   flowSettings: {
     diagram: FlowDiagram.Sankey,

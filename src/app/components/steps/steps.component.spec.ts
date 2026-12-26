@@ -61,6 +61,22 @@ describe('StepsComponent', () => {
     });
   });
 
+  describe('wholeSteps', () => {
+    it('should be empty unless whole machines are enabled', () => {
+      expect(component.wholeSteps()).toEqual({});
+    });
+
+    it('should round machines up', () => {
+      component.preferencesSvc.apply({ wholeMachines: true });
+      for (const step of component.steps()) {
+        if (!step.machines?.nonzero()) continue;
+        expect(component.wholeSteps()[step.id].machines).toEqual(
+          step.machines.ceil(),
+        );
+      }
+    });
+  });
+
   describe('toggleEffect', () => {
     it('should toggle and expand a row in focus mode', () => {
       spyOn(component, 'expandRow');

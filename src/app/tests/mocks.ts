@@ -223,6 +223,7 @@ export const preferencesState: PreferencesState = {
   bypassLanding: false,
   showTechLabels: false,
   paused: false,
+  wholeMachines: false,
   convertObjectiveValues: false,
   flowSettings: flowSettings,
 };
